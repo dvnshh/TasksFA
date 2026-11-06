@@ -1,0 +1,5 @@
+body { font-family: Arial, sans-serif; background: #f4f6f8; padding: 20px; }
+h1 { color: #2c3e50; }
+.section { background: #fff; border-left: 5px solid #3498db; margin: 15px 0; padding: 12px 18px; border-radius: 6px; }
+h2 { margin-top: 0; color: #2980b9; font-size: 18px; }
+pre { background: #2d2d2d; color: #9be28f; padding: 10px; border-radius: 5px; white-space: pre-wrap; }

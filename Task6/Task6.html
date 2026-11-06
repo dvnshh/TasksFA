@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 6 - Functions, Closures, IIFE, Array Methods</title>
+  <link rel="stylesheet" href="Task6.css">
+</head>
+<body>
+  <h1>Functions, Closures, IIFEs &amp; Array Methods</h1>
+
+  <div class="section"><h2>1. Functions</h2><pre id="out1"></pre></div>
+  <div class="section"><h2>2. Closures</h2><pre id="out2"></pre></div>
+  <div class="section"><h2>3. IIFE</h2><pre id="out3"></pre></div>
+  <div class="section"><h2>4. map, filter, reduce, forEach</h2><pre id="out4"></pre></div>
+
+  <script>
+    const show = (id, text) => { document.getElementById(id).textContent += text + "\n"; };
+
+    // ---------- 1. FUNCTIONS ----------
+    function add(a, b) { return a + b; }                 // declaration
+    const multiply = function (a, b) { return a * b; };  // expression
+    const square = n => n * n;                           // arrow
+    function factorial(n) { return n <= 1 ? 1 : n * factorial(n - 1); } // recursion
+
+    show("out1", "add(5, 3) = " + add(5, 3));
+    show("out1", "multiply(4, 6) = " + multiply(4, 6));
+    show("out1", "square(7) = " + square(7));
+    show("out1", "factorial(5) = " + factorial(5));
+
+    // ---------- 2. CLOSURES ----------
+    function createCounter() {
+      let count = 0;                 // private variable
+      return function () { return ++count; };
+    }
+    const counter1 = createCounter();
+    const counter2 = createCounter();
+    show("out2", "counter1: " + counter1() + ", " + counter1() + ", " + counter1());
+    show("out2", "counter2 (separate): " + counter2());
+
+    function makeMultiplier(x) { return y => x * y; }
+    const double = makeMultiplier(2);
+    const triple = makeMultiplier(3);
+    show("out2", "double(10) = " + double(10) + ", triple(10) = " + triple(10));
+
+    // ---------- 3. IIFE ----------
+    (function () {
+      const secret = "I am inside an IIFE";
+      show("out3", "Runs immediately: " + secret);
+    })();
+
+    const bank = (function () {
+      let balance = 1000;           // private
+      return {
+        deposit(amt) { balance += amt; return balance; },
+        withdraw(amt) { balance -= amt; return balance; },
+        getBalance() { return balance; }
+      };
+    })();
+    bank.deposit(500);
+    bank.withdraw(200);
+    show("out3", "Bank balance after +500, -200 = " + bank.getBalance());
+
+    // ---------- 4. ARRAY METHODS ----------
+    const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const students = [
+      { name: "Aman",  marks: 82 },
+      { name: "Riya",  marks: 45 },
+      { name: "Karan", marks: 91 },
+      { name: "Neha",  marks: 38 }
+    ];
+
+    const squares = numbers.map(n => n * n);
+    const evens = numbers.filter(n => n % 2 === 0);
+    const sum = numbers.reduce((total, n) => total + n, 0);
+    const passed = students.filter(s => s.marks >= 40).map(s => s.name);
+    const avg = students.reduce((t, s) => t + s.marks, 0) / students.length;
+
+    show("out4", "Numbers: " + numbers);
+    show("out4", "map (squares): " + squares);
+    show("out4", "filter (evens): " + evens);
+    show("out4", "reduce (sum): " + sum);
+    show("out4", "Students who passed: " + passed);
+    show("out4", "Average marks: " + avg);
+    show("out4", "forEach:");
+    students.forEach((s, i) => show("out4", "  " + (i + 1) + ". " + s.name + " - " + s.marks));
+  </script>
+</body>
+</html>

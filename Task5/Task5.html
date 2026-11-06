@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 5 - Age Eligibility Checker</title>
+  <link rel="stylesheet" href="Task5.css">
+</head>
+<body>
+  <div class="card">
+    <h1>Age Eligibility Checker</h1>
+    <p>Click the button to check if you can vote / drive.</p>
+    <button onclick="checkAge()">Check My Age</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function checkAge() {
+      // 1. Take input with prompt()
+      const name = prompt("Enter your name:");
+      if (name === null || name.trim() === "") {
+        alert("Name is required!");
+        return;
+      }
+      const age = parseInt(prompt("Enter your age:"));
+
+      // validate
+      if (isNaN(age) || age < 0 || age > 120) {
+        alert("Please enter a valid age!");
+        return;
+      }
+
+      // 2. Conditional logic: if-else
+      let voteMsg;
+      if (age >= 18) {
+        voteMsg = "You are eligible to vote.";
+      } else {
+        voteMsg = "You are not eligible to vote yet.";
+      }
+
+      // 3. Ternary operator
+      const driveMsg = age >= 18 ? "You can apply for a driving licence." : "You cannot drive yet.";
+      const category = age < 13 ? "Child" : age < 20 ? "Teenager" : age < 60 ? "Adult" : "Senior Citizen";
+
+      // 4. alert() to show result
+      alert("Hello " + name + "!\n" + voteMsg);
+
+      // 5. document.write() — writes a fresh page with the result
+      document.write(
+        "<link rel='stylesheet' href='Task5.css'>" +
+        "<div class='card'><h1>Result for " + name + "</h1>" +
+        "<p>Age: <b>" + age + "</b></p>" +
+        "<p>Category: <b>" + category + "</b></p>" +
+        "<p>" + voteMsg + "</p>" +
+        "<p>" + driveMsg + "</p>" +
+        "<button onclick='location.reload()'>Try Again</button></div>"
+      );
+      document.close();
+    }
+  </script>
+</body>
+</html>
