@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 7 - To-Do List &amp; Image Gallery</title>
+  <link rel="stylesheet" href="Task7.css">
+</head>
+<body>
+  <!-- ========== TO-DO LIST ========== -->
+  <div class="container">
+    <h1>To-Do List</h1>
+    <div class="todo-input">
+      <input type="text" id="taskInput" placeholder="Enter a task...">
+      <button id="addBtn">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <!-- ========== IMAGE GALLERY ========== -->
+  <div class="container">
+    <h2>Image Gallery</h2>
+    <img id="mainImage" class="main-image" src="https://picsum.photos/id/1015/600/400" alt="Main">
+    <div class="thumbs" id="thumbs">
+      <img src="https://picsum.photos/id/1015/600/400" alt="River" class="active">
+      <img src="https://picsum.photos/id/1018/600/400" alt="Mountains">
+      <img src="https://picsum.photos/id/1025/600/400" alt="Dog">
+      <img src="https://picsum.photos/id/1039/600/400" alt="Waterfall">
+    </div>
+  </div>
+
+  <script>
+    // ----- To-Do List -----
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") { alert("Please enter a task!"); return; }
+
+      const li = document.createElement("li");
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      const removeBtn = document.createElement("button");
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", () => li.remove());
+
+      li.appendChild(span);
+      li.appendChild(removeBtn);
+      taskList.appendChild(li);
+      taskInput.value = "";
+      taskInput.focus();
+    }
+
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keypress", e => { if (e.key === "Enter") addTask(); });
+
+    // ----- Image Gallery -----
+    const mainImage = document.getElementById("mainImage");
+    const thumbnails = document.querySelectorAll("#thumbs img");
+
+    thumbnails.forEach(thumb => {
+      thumb.addEventListener("click", () => {
+        mainImage.src = thumb.src;
+        mainImage.alt = thumb.alt;
+        thumbnails.forEach(t => t.classList.remove("active"));
+        thumb.classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
