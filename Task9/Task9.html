@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task 9 - Asynchronous JavaScript</title>
+  <link rel="stylesheet" href="Task9.css">
+</head>
+<body>
+  <div class="card">
+    <h1>Simulated Server Fetch</h1>
+    <button onclick="usingSetTimeout()">1. setTimeout</button>
+    <button onclick="usingPromise(true)">2. Promise (success)</button>
+    <button onclick="usingPromise(false)">3. Promise (failure)</button>
+    <button onclick="usingAsyncAwait()">4. async / await</button>
+    <div id="status">Click a button to fetch data...</div>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const output = document.getElementById("output");
+
+    // Fake server data
+    const serverData = [
+      { id: 1, name: "Aman Sharma", course: "B.Tech CSE" },
+      { id: 2, name: "Riya Verma", course: "B.Tech IT" },
+      { id: 3, name: "Karan Singh", course: "B.Tech ECE" }
+    ];
+
+    function display(data) {
+      output.innerHTML = data.map(d => `<div class="item">#${d.id} - ${d.name} (${d.course})</div>`).join("");
+    }
+
+    // 1. setTimeout with callback
+    function usingSetTimeout() {
+      output.innerHTML = "";
+      statusEl.textContent = "Fetching data using setTimeout... (2 sec)";
+      setTimeout(() => {
+        statusEl.textContent = "Data received (setTimeout)!";
+        display(serverData);
+      }, 2000);
+    }
+
+    // 2. Promise that resolves/rejects after a delay
+    function fetchFromServer(shouldSucceed) {
+      return new Promise((resolve, reject) => {
+        setTimeout(() => {
+          if (shouldSucceed) resolve(serverData);
+          else reject("Server error: could not fetch data");
+        }, 2000);
+      });
+    }
+
+    function usingPromise(shouldSucceed) {
+      output.innerHTML = "";
+      statusEl.textContent = "Fetching data using Promise... (2 sec)";
+      fetchFromServer(shouldSucceed)
+        .then(data => {
+          statusEl.textContent = "Promise resolved!";
+          display(data);
+        })
+        .catch(err => {
+          statusEl.textContent = "Promise rejected!";
+          output.innerHTML = `<div class="error">${err}</div>`;
+        })
+        .finally(() => console.log("Promise settled"));
+    }
+
+    // 3. async / await
+    async function usingAsyncAwait() {
+      output.innerHTML = "";
+      statusEl.textContent = "Fetching data using async/await... (2 sec)";
+      try {
+        const data = await fetchFromServer(true);
+        statusEl.textContent = "async/await finished!";
+        display(data);
+      } catch (err) {
+        output.innerHTML = `<div class="error">${err}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
