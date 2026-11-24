@@ -1,0 +1,14 @@
+body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 20px; }
+h1, h2 { text-align: center; color: #2c3e50; }
+.container { max-width: 550px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+
+/* FAQ */
+.faq-question { background: #3498db; color: #fff; padding: 12px; margin-top: 8px; border-radius: 5px; cursor: pointer; }
+.faq-question:hover { background: #2980b9; }
+.faq-answer { display: none; padding: 12px; background: #ecf0f1; border-radius: 0 0 5px 5px; }
+
+/* Login */
+#loginBtn, #closeBtn { padding: 10px 18px; background: #27ae60; color: #fff; border: none; border-radius: 5px; cursor: pointer; display: block; margin: auto; }
+#loginForm { display: none; margin-top: 15px; padding: 15px; background: #ecf0f1; border-radius: 8px; }
+#loginForm input { width: 94%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 5px; }
+#closeBtn { background: #e74c3c; margin-top: 8px; }
