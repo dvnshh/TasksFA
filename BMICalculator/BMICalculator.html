@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI Calculator</title>
+  <link rel="stylesheet" href="BMICalculator.css">
+</head>
+<body>
+  <div class="card">
+    <button class="theme-btn" id="themeBtn" title="Toggle theme">🌙</button>
+
+    <h1>BMI Calculator</h1>
+    <p class="sub">Find out where you stand in seconds</p>
+
+    <div class="toggle">
+      <button id="metricBtn" class="active">Metric (cm / kg)</button>
+      <button id="imperialBtn">Imperial (ft / lb)</button>
+    </div>
+
+    <div id="metricFields">
+      <div class="field">
+        <label>Height (cm)</label>
+        <input type="number" id="cm" placeholder="e.g. 170">
+      </div>
+      <div class="field">
+        <label>Weight (kg)</label>
+        <input type="number" id="kg" placeholder="e.g. 65">
+      </div>
+    </div>
+
+    <div id="imperialFields" class="hidden">
+      <div class="field">
+        <label>Height</label>
+        <div class="row">
+          <input type="number" id="ft" placeholder="ft">
+          <input type="number" id="inch" placeholder="in">
+        </div>
+      </div>
+      <div class="field">
+        <label>Weight (lb)</label>
+        <input type="number" id="lb" placeholder="e.g. 150">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="calc-btn" id="calcBtn">Calculate</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+    <p class="error" id="error"></p>
+
+    <div class="result hidden" id="result">
+      <div class="gauge">
+        <div class="arc"></div>
+        <div class="needle" id="needle"></div>
+        <div class="hub"></div>
+      </div>
+      <div class="bmi-value" id="bmiValue">0.0</div>
+      <div class="category" id="category"></div>
+      <p class="message" id="message"></p>
+      <div class="range" id="range"></div>
+    </div>
+
+    <div class="history hidden" id="history">
+      <h3>Recent results</h3>
+      <ul id="historyList"></ul>
+      <button class="clear-btn" id="clearBtn">Clear history</button>
+    </div>
+  </div>
+
+  <script>
+    const body = document.body;
+    const themeBtn = document.getElementById("themeBtn");
+    const metricBtn = document.getElementById("metricBtn");
+    const imperialBtn = document.getElementById("imperialBtn");
+    const metricFields = document.getElementById("metricFields");
+    const imperialFields = document.getElementById("imperialFields");
+    const calcBtn = document.getElementById("calcBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const errorEl = document.getElementById("error");
+    const resultEl = document.getElementById("result");
+    const needle = document.getElementById("needle");
+    const bmiValue = document.getElementById("bmiValue");
+    const categoryEl = document.getElementById("category");
+    const messageEl = document.getElementById("message");
+    const rangeEl = document.getElementById("range");
+    const historyBox = document.getElementById("history");
+    const historyList = document.getElementById("historyList");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let unit = "metric";
+
+    const categories = [
+      { max: 18.5, name: "Underweight", emoji: "🥗", color: "#3498db", msg: "A little more fuel could help. Try nutritious, energy-rich meals." },
+      { max: 25, name: "Healthy", emoji: "🎉", color: "#2ecc71", msg: "Great job! Keep up the balanced diet and regular activity." },
+      { max: 30, name: "Overweight", emoji: "🚶", color: "#f1c40f", msg: "A daily walk and mindful eating can make a real difference." },
+      { max: Infinity, name: "Obese", emoji: "💪", color: "#e74c3c", msg: "Small steady changes add up. Consider talking to a doctor." }
+    ];
+
+    function safeGet(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : value;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+    }
+
+    function applyTheme(dark) {
+      body.classList.toggle("dark", dark);
+      themeBtn.textContent = dark ? "☀️" : "🌙";
+      safeSet("bmiTheme", dark ? "dark" : "light");
+    }
+
+    themeBtn.addEventListener("click", () => applyTheme(!body.classList.contains("dark")));
+    applyTheme(safeGet("bmiTheme", "light") === "dark");
+
+    function setUnit(newUnit) {
+      unit = newUnit;
+      metricBtn.classList.toggle("active", unit === "metric");
+      imperialBtn.classList.toggle("active", unit === "imperial");
+      metricFields.classList.toggle("hidden", unit !== "metric");
+      imperialFields.classList.toggle("hidden", unit !== "imperial");
+      errorEl.textContent = "";
+    }
+
+    metricBtn.addEventListener("click", () => setUnit("metric"));
+    imperialBtn.addEventListener("click", () => setUnit("imperial"));
+
+    function readInputs() {
+      if (unit === "metric") {
+        const cm = parseFloat(document.getElementById("cm").value);
+        const kg = parseFloat(document.getElementById("kg").value);
+        if (!(cm >= 50 && cm <= 272) || !(kg >= 10 && kg <= 500)) return null;
+        return { heightM: cm / 100, weightKg: kg };
+      }
+      const ft = parseFloat(document.getElementById("ft").value) || 0;
+      const inch = parseFloat(document.getElementById("inch").value) || 0;
+      const lb = parseFloat(document.getElementById("lb").value);
+      const totalInches = ft * 12 + inch;
+      if (!(totalInches >= 20 && totalInches <= 107) || !(lb >= 22 && lb <= 1100)) return null;
+      return { heightM: totalInches * 0.0254, weightKg: lb * 0.45359237 };
+    }
+
+    function getCategory(bmi) {
+      return categories.find(c => bmi < c.max);
+    }
+
+    function animateNumber(target) {
+      const start = performance.now();
+      const duration = 1200;
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        bmiValue.textContent = (target * progress).toFixed(1);
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function healthyRange(heightM) {
+      const low = 18.5 * heightM * heightM;
+      const high = 24.9 * heightM * heightM;
+      if (unit === "metric") {
+        return "Healthy weight for your height: " + low.toFixed(1) + " – " + high.toFixed(1) + " kg";
+      }
+      return "Healthy weight for your height: " + (low / 0.45359237).toFixed(0) + " – " + (high / 0.45359237).toFixed(0) + " lb";
+    }
+
+    function confetti() {
+      const colors = ["#ff6b6b", "#feca57", "#48dbfb", "#1dd1a1", "#a29bfe", "#ff9ff3"];
+      for (let i = 0; i < 70; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = 2 + Math.random() * 2 + "s";
+        piece.style.animationDelay = Math.random() * 0.5 + "s";
+        piece.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4500);
+      }
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(safeGet("bmiHistory", "[]"));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      historyList.innerHTML = "";
+      historyBox.classList.toggle("hidden", items.length === 0);
+      items.forEach(item => {
+        const li = document.createElement("li");
+        const left = document.createElement("span");
+        left.textContent = item.date;
+        const right = document.createElement("strong");
+        right.textContent = item.bmi + " " + item.emoji + " " + item.name;
+        right.style.color = item.color;
+        li.appendChild(left);
+        li.appendChild(right);
+        historyList.appendChild(li);
+      });
+    }
+
+    function saveHistory(bmi, cat) {
+      const items = loadHistory();
+      items.unshift({
+        date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }),
+        bmi: bmi.toFixed(1),
+        name: cat.name,
+        emoji: cat.emoji,
+        color: cat.color
+      });
+      safeSet("bmiHistory", JSON.stringify(items.slice(0, 4)));
+      renderHistory();
+    }
+
+    function calculate() {
+      errorEl.textContent = "";
+      const data = readInputs();
+      if (!data) {
+        errorEl.textContent = "Please enter realistic height and weight values.";
+        resultEl.classList.add("hidden");
+        return;
+      }
+
+      const bmi = data.weightKg / (data.heightM * data.heightM);
+      const cat = getCategory(bmi);
+      const clamped = Math.min(Math.max(bmi, 10), 40);
+      const angle = ((clamped - 10) / 30) * 180 - 90;
+
+      resultEl.classList.remove("hidden");
+      needle.style.transition = "none";
+      needle.style.transform = "rotate(-90deg)";
+      void needle.offsetWidth;
+      needle.style.transition = "";
+      needle.style.transform = "rotate(" + angle + "deg)";
+
+      animateNumber(bmi);
+      categoryEl.textContent = cat.emoji + " " + cat.name;
+      categoryEl.style.color = cat.color;
+      messageEl.textContent = cat.msg;
+      rangeEl.textContent = healthyRange(data.heightM);
+      resultEl.classList.remove("pop");
+      void resultEl.offsetWidth;
+      resultEl.classList.add("pop");
+
+      if (cat.name === "Healthy") confetti();
+      saveHistory(bmi, cat);
+    }
+
+    function reset() {
+      document.querySelectorAll("input").forEach(i => i.value = "");
+      errorEl.textContent = "";
+      resultEl.classList.add("hidden");
+      needle.style.transform = "rotate(-90deg)";
+    }
+
+    calcBtn.addEventListener("click", calculate);
+    resetBtn.addEventListener("click", reset);
+    document.addEventListener("keypress", e => { if (e.key === "Enter") calculate(); });
+    clearBtn.addEventListener("click", () => { safeSet("bmiHistory", "[]"); renderHistory(); });
+
+    renderHistory();
+  </script>
+</body>
+</html>
